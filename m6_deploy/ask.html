@@ -1,0 +1,19 @@
+<aside><h2>Ask the analyst</h2><p>Questions use the full period, independent of the dashboard filters. Try “CTR by city” or choose a question below.</p>
+<form id="query"><input style="width:75%;padding:10px" aria-label="Business question" list="examples" id="question" placeholder="Total GMV" required><datalist id="examples">OPTIONS</datalist><button>Ask</button></form>
+<p id="reply" aria-live="polite"></p><div id="bars"></div><details><summary>Executed SQL</summary><pre style="white-space:pre-wrap" id="statement"></pre></details>
+<p><a href="/report.pdf">CFO memo and executive readout</a> · <a href="/answers">15 answers and SQL</a> · <a href="/docs">API</a></p></aside>
+<script>
+document.getElementById('query').onsubmit=async e=>{
+ e.preventDefault()
+ const by=id=>document.getElementById(id)
+ by('reply').textContent='Running query…';by('bars').replaceChildren();by('statement').textContent=''
+ try{
+ const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:by('question').value})})
+ if(!res.ok)throw Error()
+ const r=await res.json();by('reply').textContent=r.answer;by('statement').textContent=r.sql||'No SQL executed'
+ if(!r.chart)return
+ const {data,x,y}=r.chart,max=Math.max(0.001,...data.map(d=>Math.abs(d[y])))
+ for(const d of data){const line=document.createElement('div'),bar=document.createElement('meter');bar.max=max;bar.value=Math.abs(d[y]);line.append(String(d[x])+' ',bar,' '+(d[y]===null?'—':Number(d[y].toFixed(3))));by('bars').append(line)}
+ }catch{by('reply').textContent='Query unavailable. Try again.'}
+}
+</script>

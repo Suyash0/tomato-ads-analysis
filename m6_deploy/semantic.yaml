@@ -1,0 +1,34 @@
+# Based on 09_dictionary_metrics.md and 11_m5_dashboard.ipynb.
+# Choose one source per query. Never join these two exports on restaurant alone.
+sources:
+  ads_performance:
+    dimensions: [date, city, restaurant_id, campaign_id]
+    totals: [impressions, clicks, recorded_clicks, ad_spend_inr, attributed_orders, attributed_gmv_inr]
+  restaurant_performance:
+    dimensions: [date, city, restaurant_id, cuisine]
+    totals: [total_delivered_orders, total_gmv_inr, ad_impressions, ad_clicks, recorded_clicks, ad_spend_inr, attributed_orders, attributed_gmv_inr]
+# Sum each column over the selected rows before division.
+zero_denominator: null
+ratios:
+  ctr_pct:
+    unit: percent
+    scale: 100
+    ads_performance: [clicks, impressions]
+    restaurant_performance: [ad_clicks, ad_impressions]
+  cpc_inr:
+    unit: INR
+    scale: 1
+    ads_performance: [ad_spend_inr, recorded_clicks]
+    restaurant_performance: [ad_spend_inr, recorded_clicks]
+  attributed_roas:
+    unit: multiple
+    scale: 1
+    ads_performance: [attributed_gmv_inr, ad_spend_inr]
+    restaurant_performance: [attributed_gmv_inr, ad_spend_inr]
+clarify:
+  orders: Delivered orders or ad-attributed orders?
+  clicks: Eligible campaign clicks or all recorded clicks?
+  roas: Attributed ROAS or incremental ROAS?
+unavailable:
+  incremental_roas: Requires a separately estimated incremental GMV and matching spend window.
+  converted_click_rate: Requires distinct eligible click IDs and their attribution matches.

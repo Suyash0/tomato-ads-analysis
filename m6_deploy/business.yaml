@@ -1,0 +1,61 @@
+1:
+  table: weekly
+  sql: SELECT SUM(gmv) AS delivered_gmv_inr FROM weekly
+  key: delivered_gmv_inr
+  unit: INR
+2:
+  table: advertisers
+  sql: SELECT SUM(n) AS advertisers FROM advertisers
+  key: advertisers
+  unit: restaurants
+4:
+  table: conversion
+  sql: SELECT ROUND(100.0*SUM(converted_clicks)/NULLIF(SUM(total_clicks),0),2) AS conversion_pct FROM conversion
+  key: conversion_pct
+  unit: percent
+8:
+  table: conversion
+  sql: SELECT cuisine, ROUND(100.0*converted_clicks/NULLIF(total_clicks,0),2) AS conversion_pct FROM conversion ORDER BY conversion_pct DESC,cuisine
+  key: cuisine
+  label: cuisine
+  measure: conversion_pct
+  unit: cuisine
+9:
+  table: aov
+  sql: SELECT restaurant_type, ROUND(SUM(gmv)/SUM(total_orders),2) AS aov_inr FROM aov GROUP BY 1 ORDER BY 1
+  key: aov_inr
+  label: restaurant_type
+  measure: aov_inr
+  unit: INR
+10:
+  table: weekly
+  sql: WITH t AS (SELECT week_start,gmv,LAG(gmv) OVER(ORDER BY week_start) AS prior FROM weekly WHERE city='Kolkata') SELECT *,prior-gmv AS drop_inr,ROUND(100*(prior-gmv)/prior,2) AS drop_pct FROM t ORDER BY gmv,week_start
+  key: drop_inr
+  label: week_start
+  measure: gmv
+  unit: INR
+11:
+  table: statuses
+  sql: SELECT ROUND(100*SUM(n) FILTER(WHERE status='cancelled')/SUM(n),2) AS cancellation_pct,ROUND(100*SUM(n) FILTER(WHERE status='payment_failed')/SUM(n),2) AS failure_pct FROM statuses
+  key: cancellation_pct
+  unit: percent
+12:
+  table: spend
+  sql: SELECT restaurant,total_spend AS spend_inr FROM spend WHERE tier=1
+  key: restaurant
+  unit: restaurant
+13:
+  table: spend
+  sql: SELECT ROUND(100*SUM(total_spend) FILTER(WHERE tier<=2)/SUM(total_spend),2) AS share_pct FROM spend
+  key: share_pct
+  unit: percent
+14:
+  table: weekly
+  sql: WITH t AS (SELECT ROW_NUMBER() OVER(ORDER BY week_start) AS week_no,SUM(gmv) AS g FROM weekly GROUP BY week_start),w AS (SELECT *,LAG(g) OVER(ORDER BY week_no) AS prev FROM t) SELECT g-prev AS change_inr,ROUND(100*(g-prev)/prev,2) AS change_pct FROM w WHERE week_no=21
+  key: change_inr
+  unit: INR
+15:
+  table: buyers
+  sql: SELECT SUM(n) AS distinct_converted_customers FROM buyers
+  key: distinct_converted_customers
+  unit: customers

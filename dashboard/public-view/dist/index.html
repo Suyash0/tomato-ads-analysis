@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tomato Ads · Performance</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5f0;color:#192f31;font:15px system-ui;margin:0}main{max-width:1160px;margin:auto;padding:32px 5%}header,nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}strong:before{content:"";display:inline-block;width:19px;height:18px;background:#df4029;border-radius:55% 45% 50%;margin-right:8px;box-shadow:2px -6px 0 -4px #326851}button,select{cursor:pointer;font:inherit;color:inherit;padding:10px 16px;border:1px solid #d9dfda;border-radius:10px;background:white}button[aria-pressed=true]{background:#183e3b;color:white}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;margin:44px 0 4px}p,small,label{color:#516561}label{font-size:13px}select{display:block;font-size:15px;margin-top:5px}.row{align-items:end;margin:22px 0}section{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}article,aside{border:1px solid #dde1da;border-radius:16px;background:white;padding:20px}article:first-child{background:#17423f;color:white}b{display:block;font-size:clamp(20px,2.3vw,32px);letter-spacing:-.04em;margin-top:7px}aside{margin:16px 0}h2{font-size:19px;margin:0 0 20px}.bar{display:grid;grid-template-columns:74px 1fr 110px;align-items:center;gap:12px;margin:14px 0;font-size:14px;font-variant-numeric:tabular-nums}.bar span:last-child{text-align:right}i{display:block;height:16px;border-radius:4px;background:#e65538}details{line-height:1.7;padding:12px 0}summary{cursor:pointer;font-weight:bold}footer{font-size:13px;color:#506361;line-height:1.6} @media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}article,aside{padding:12px}.bar{grid-template-columns:56px 1fr 92px;font-size:12px;gap:6px}select,button{padding:9px}body{font-size:14px}}
+</style><main><header><strong>Tomato Ads</strong><nav><button id=ad>Ads team</button><button id=rest>Restaurant</button></nav></header>
+<h1 id=title></h1><p id=subtitle></p>
+<div class=row><label>City<select id=city></select></label><label id=food>Cuisine<select id=cuisine></select></label><label>Month<select id=month></select></label><button id=reset>Reset</button></div>
+<section id=cards aria-live=polite></section><aside><h2 id=chart></h2><div id=plot></div></aside>
+<footer>April 6 – October 4, 2026 · April and October are partial months. Blank ratios mean the denominator is zero. Figures reflect the selected group of restaurants.
+<details><summary>How to read the metrics</summary>CTR divides eligible clicks by served impressions. CPC divides recorded spend by all recorded clicks. Attributed ROAS divides attributed GMV by recorded spend. Attribution credits orders to ad clicks. Estimating how many extra orders the ads caused requires a separate causal analysis.</details></footer></main>
+<script src="summary.js"></script><script>
+const el=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}),cash=x=>'₹'+fmt(x),ratio=(a,b,u='',v='')=>b?u+fmt(a/b,2)+v:'—',mon=m=>new Date(m+'-01T12:00:00').toLocaleString('en',{month:'short',year:'numeric'})
+let restaurant=false
+for(let [j,id] of ['month','city','cuisine'].entries()){let s=el(id);s.add(new Option('All',''));for(let v of [...new Set(rows.map(r=>r[j]))].sort())s.add(new Option(j?v:mon(v),v));s.onchange=draw}
+function draw(){
+let R=restaurant;el('food').hidden=!R;el('ad').setAttribute('aria-pressed',!R);el('rest').setAttribute('aria-pressed',R)
+el('title').textContent=R?'Restaurant performance':'Ad performance'
+el('subtitle').textContent=R?'Compare delivered orders and ad activity across restaurant groups.':'Track spend, click efficiency and attributed returns.'
+let data=rows.filter(r=>['month','city','cuisine'].every((id,j)=>!el(id).value||(!R&&j===2)||r[j]===el(id).value))
+let sum=(j,d=data)=>d.reduce((s,r)=>s+r[j],0),[o,g,i,c,k,s,a,h]=[3,4,5,6,7,8,9,10].map(j=>sum(j))
+let metrics=R?[['Delivered orders',fmt(o)],['Total GMV',cash(g)],['Ad spend',cash(s)],['Attributed orders',fmt(a)],['Attributed GMV',cash(h)],['Attributed ROAS',ratio(h,s,'','×')]]:[['Ad spend',cash(s)],['Eligible clicks',fmt(c)],['Attributed orders',fmt(a)],['CTR',ratio(100*c,i,'','%')],['CPC',ratio(s,k,'₹')],['Attributed ROAS',ratio(h,s,'','×')]]
+el('cards').innerHTML=data.length?metrics.map(([l,v])=>'<article>'+l+'<b>'+v+'</b></article>').join(''):'No matching restaurants'
+let j=el('month').value?1:0,series=[...new Set(data.map(r=>r[j]))].sort().map(x=>[x,sum(R?3:8,data.filter(r=>r[j]===x))]);let max=Math.max(1,...series.map(x=>x[1]))
+el('chart').textContent=(R?'Delivered orders':'Ad spend')+(j?' by city':' by month')
+el('plot').replaceChildren()
+for(let [x,v] of series){let div=document.createElement('div');div.className='bar';div.innerHTML='<span></span><i style="width:'+100*v/max+'%"></i><span>'+(R?fmt(v):cash(v))+'</span>';div.firstChild.textContent=j?x:mon(x);el('plot').append(div)}
+}
+el('ad').onclick=()=>{restaurant=false;draw()};el('rest').onclick=()=>{restaurant=true;draw()};el('reset').onclick=()=>{for(let s of document.querySelectorAll('select'))s.value='';draw()};draw()
+</script></html>

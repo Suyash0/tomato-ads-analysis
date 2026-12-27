@@ -1,0 +1,21 @@
+prompt,prior substring,expected points,response,pass
+Give me the overall Boost CTR,False,1,CTR = 2.29 percent,True
+How high was the click-through rate for Boost,False,1,CLICK THROUGH RATE = 2.29 percent,True
+Show me click through rate by city,False,9,"CLICK THROUGH RATE by city (percent), 9 groups",True
+What was the Boost CTR by date,False,129,"CTR by date (percent), 129 groups",True
+Boost click rate,False,1,CTR = 2.29 percent,True
+Give me the overall cost per click,False,1,COST PER CLICK = 9.66 INR,True
+How much was the Boost CPC,False,1,CPC = 9.66 INR,True
+Show the CPC for Boost by city,False,9,"CPC by city (INR), 9 groups",True
+Give me cost per click by date,False,129,"COST PER CLICK by date (INR), 129 groups",True
+Average cost per recorded click,False,1,CPC = 9.66 INR,True
+Show me the attributed ROAS for Boost,False,1,ATTRIBUTED ROAS = 0.13 multiple,True
+How high is the sales ROAS,False,1,ATTRIBUTED ROAS = 0.13 multiple,True
+Give me attributed ROAS by city,False,9,"ATTRIBUTED ROAS by city (multiple), 9 groups",True
+Show the attributed ROAS by date,False,129,"ATTRIBUTED ROAS by date (multiple), 129 groups",True
+Return on recorded spend,False,1,ATTRIBUTED ROAS = 0.13 multiple,True
+How much is the total ad spend for Boost,False,1,"Recorded ad spend = INR 7,774,394.02",True
+Show the Boost ad spend,False,1,"Recorded ad spend = INR 7,774,394.02",True
+Give me total ad spend for Boost,False,1,"Recorded ad spend = INR 7,774,394.02",True
+What was the recorded advertising cost,False,1,"Recorded ad spend = INR 7,774,394.02",True
+Boost spend in rupees,False,1,"Recorded ad spend = INR 7,774,394.02",True
